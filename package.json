@@ -1,0 +1,22 @@
+{
+  "name": "backdrop-strip-lab",
+  "description": "small backdrop strip",
+  "version": "2.2.0",
+  "contributors": [
+    "Scimonster (https://github.com/Scimonster)"
+  ],
+  "license": "MIT",
+  "main": "UPNG",
+  "keywords": [
+    "png",
+    "apng",
+    "image",
+    "conversion"
+  ],
+  "dependencies": {
+    "pako": "1.0.11"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
