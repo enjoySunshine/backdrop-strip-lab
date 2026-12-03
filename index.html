@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背景条舞台 · 146 字节原色条与 111 字节四色条同台</title>
+<meta name="description" content="4×3 背景条的三种 PNG 压法对照：146 字节原色条、111 字节四色条、119 字节 RGBA 原样压。四色条第 5 格停在 35,65,20,64，不回到 0,0,0,0。">
+<style>
+  :root {
+    --bg: #0d1016;
+    --bg-glow: #1d2738;
+    --panel: #171d27;
+    --panel-2: #1b222e;
+    --line: #2b3444;
+    --ink: #e9eef7;
+    --muted: #9aa7ba;
+    --accent: #7fd6c2;
+    --blue: #8fc6ff;
+    --red: #ff9d92;
+    --olive: #c6e08a;
+    --cream: #f5ecd8;
+    --amber: #e8c07a;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -12%, var(--bg-glow) 0%, rgba(13,16,22,0) 62%),
+      var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .page { max-width: 1200px; margin: 0 auto; padding: 26px 22px 72px; }
+
+  /* ---------- masthead ---------- */
+  .kicker {
+    margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: .24em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .masthead h1 {
+    margin: 10px 0 14px; font-size: clamp(23px, 3.3vw, 38px); line-height: 1.25;
+    letter-spacing: .01em; font-weight: 800;
+  }
+  .masthead h1 .n146 { color: var(--blue); font-family: var(--mono); }
+  .masthead h1 .n111 { color: var(--olive); font-family: var(--mono); }
+  .lede { max-width: 880px; margin: 0; color: #c6d0de; font-size: 15.5px; }
+  code, .mono { font-family: var(--mono); }
+  .lede code, .settle-banner code {
+    background: #232c3c; border: 1px solid var(--line); border-radius: 6px;
+    padding: 1px 7px; font-size: .92em; color: #ffd9a8; white-space: nowrap;
+  }
+  .head-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .head-chips li {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    background: #121722; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .head-chips li b { color: var(--ink); font-weight: 700; }
+
+  /* ---------- stage grid ---------- */
+  .stage-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px; margin-top: 30px; align-items: start;
+  }
+  @media (max-width: 980px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .strip-card {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.45);
+    animation: rise .7s cubic-bezier(.2,.7,.2,1) both;
+  }
+  #card-four { animation-delay: .12s; border-color: #3c4a33; box-shadow: 0 22px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(198,224,138,.08) inset; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .strip-card { animation: none; } }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .card-title { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .card-title h2 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 750; }
+  .card-title .sub { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .tag {
+    flex: 0 0 auto; display: inline-grid; place-items: center;
+    width: 32px; height: 32px; border-radius: 10px;
+    font-family: var(--mono); font-weight: 800; font-size: 15px;
+  }
+  .tag-a { background: #22384f; color: var(--blue); border: 1px solid #2f5170; }
+  .tag-b { background: #2c3a22; color: var(--olive); border: 1px solid #46562c; }
+  .byte-badge {
+    flex: 0 0 auto; font-family: var(--mono); font-size: 23px; font-weight: 800;
+    color: #fff; background: #0e131b; border: 1px solid var(--line);
+    border-radius: 13px; padding: 5px 13px; line-height: 1.1; text-align: center;
+  }
+  .byte-badge small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; letter-spacing: .18em; }
+  #card-four .byte-badge { border-color: #46562c; color: var(--olive); }
+
+  .card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+  .meta-chip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    background: #10151e; border: 1px solid var(--line); border-radius: 999px; padding: 2.5px 10px;
+  }
+  .meta-chip b { color: #d7e0ee; font-weight: 600; }
+
+  /* ---------- strip frame (checker backdrop for alpha) ---------- */
+  .strip-frame {
+    position: relative; display: grid; place-items: center;
+    border-radius: 14px; border: 1px solid rgba(0,0,0,.55);
+    padding: 16px 16px 24px; min-height: 0;
+  }
+  .checker {
+    background-color: #f3f4f7;
+    background-image:
+      linear-gradient(45deg, #c6cbd6 25%, transparent 25%, transparent 75%, #c6cbd6 75%),
+      linear-gradient(45deg, #c6cbd6 25%, #f3f4f7 25%, #f3f4f7 75%, #c6cbd6 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 11px 11px;
+  }
+  .strip-img {
+    display: block; width: 100%; max-width: 400px; height: auto;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    border-radius: 3px; box-shadow: 0 8px 26px rgba(0,0,0,.38);
+    background: transparent;
+  }
+  .frame-note {
+    position: absolute; left: 10px; bottom: 7px;
+    font-family: var(--mono); font-size: 10.5px; color: #5a6373;
+    background: rgba(255,255,255,.82); border-radius: 999px; padding: 1px 9px;
+    pointer-events: none;
+  }
+
+  /* ---------- per-cell annotation grid ---------- */
+  .cell-grid {
+    list-style: none; margin: 16px 0 0; padding: 0;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .cell {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    background: #10151e; border: 1px solid var(--line); border-radius: 11px;
+    padding: 7px 8px; min-width: 0;
+  }
+  .cell-swatch {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 7px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    border: 1px solid rgba(0,0,0,.6);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+    background-color: #e9ebef;
+    background-image:
+      linear-gradient(45deg, #c6cbd6 25%, transparent 25%, transparent 75%, #c6cbd6 75%),
+      linear-gradient(45deg, #c6cbd6 25%, #e9ebef 25%, #e9ebef 75%, #c6cbd6 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 5px 5px;
+  }
+  .cell-meta { min-width: 0; font-family: var(--mono); line-height: 1.3; }
+  .cell-no { display: block; font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+  .cell-rgba {
+    display: block; font-size: 11px; color: #dde5f2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cell--locked {
+    background: #161d12; border-color: #55683a;
+    box-shadow: 0 0 0 1px rgba(198,224,138,.14), 0 0 22px rgba(140,170,74,.16);
+  }
+  .cell--locked .cell-no { color: var(--olive); }
+  .cell--locked .cell-rgba { color: #e2f5b4; font-weight: 700; }
+  .lock-flag {
+    position: absolute; top: -8px; right: -6px;
+    background: var(--olive); color: #1c2410;
+    font-family: var(--mono); font-size: 10px; font-weight: 800;
+    border-radius: 999px; padding: 1px 7px; box-shadow: 0 4px 10px rgba(0,0,0,.4);
+  }
+
+  .mapping {
+    margin: 14px 0 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 14px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+  }
+  .mapping li { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+  .mapping .dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 3px; align-self: center; border: 1px solid rgba(0,0,0,.5); }
+  .mapping b { color: #dfe7f3; font-weight: 600; }
+  .mapping .groups { color: var(--ink); }
+
+  .settle-banner {
+    margin-top: 15px; display: flex; gap: 11px; align-items: flex-start;
+    background: linear-gradient(90deg, #232d18, #192114);
+    border: 1px solid #4a5c30; border-radius: 13px; padding: 12px 15px;
+    font-size: 14px;
+  }
+  .settle-banner .pin {
+    flex: 0 0 auto; color: var(--olive); font-size: 13px; line-height: 1.7;
+    text-shadow: 0 0 12px rgba(198,224,138,.8);
+  }
+  .settle-banner p { margin: 0; }
+  .settle-banner strong { color: #e4f6b6; }
+
+  .alpha-proof { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+  .proof-chip {
+    display: flex; align-items: center; gap: 9px;
+    background: #10151e; border: 1px solid var(--line); border-radius: 11px;
+    padding: 6px 12px 6px 6px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .proof-swatch {
+    width: 42px; height: 42px; border-radius: 7px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+    border: 1px solid rgba(0,0,0,.6);
+  }
+  .proof-checker {
+    background-color: #f3f4f7;
+    background-image:
+      linear-gradient(45deg, #c6cbd6 25%, transparent 25%, transparent 75%, #c6cbd6 75%),
+      linear-gradient(45deg, #c6cbd6 25%, #f3f4f7 25%, #f3f4f7 75%, #c6cbd6 75%);
+    background-size: 12px 12px; background-position: 0 0, 6px 6px;
+  }
+
+  .verify-line {
+    margin: 13px 0 0; min-height: 1.5em;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .verify-line.ok { color: #8fe0b0; }
+  .verify-line.warn { color: var(--amber); }
+
+  /* ---------- comparison / third encoding ---------- */
+  .comparison { margin-top: 40px; }
+  .section-title { font-size: 21px; margin: 0 0 6px; font-weight: 800; }
+  .section-title .muted { font-size: 13.5px; color: var(--muted); font-weight: 400; font-family: var(--mono); margin-left: 10px; }
+  .comparison-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 22px; margin-top: 16px; align-items: start; }
+  @media (max-width: 980px) { .comparison-grid { grid-template-columns: 1fr; } }
+  .strip-card--raw .strip-frame { min-height: 0; padding: 16px; }
+  .strip-card--raw .strip-img { max-width: 380px; }
+  .cell-grid--compact { grid-template-columns: repeat(6, minmax(0,1fr)); }
+  @media (max-width: 560px) { .cell-grid--compact { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  .cell-grid--compact .cell-rgba { font-size: 10px; }
+
+  .numbers-panel {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 20px; padding: 20px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.4);
+  }
+  .numbers-panel h3 { margin: 0 0 14px; font-size: 16px; }
+  .bar-row { display: grid; grid-template-columns: 118px 1fr 52px; align-items: center; gap: 10px; margin: 11px 0; font-family: var(--mono); font-size: 12px; }
+  .bar-row .bar-label { color: #c6d0de; white-space: nowrap; }
+  .bar-track { height: 15px; background: #0e131b; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .bar-val { text-align: right; color: var(--ink); font-weight: 700; }
+  .arith { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .arith li {
+    font-size: 13.5px; color: #c2ccdb; background: #10151e;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+  }
+  .arith b { font-family: var(--mono); color: #fff; }
+  .arith .d35 { color: var(--olive); } .arith .d8 { color: var(--amber); } .arith .d27 { color: var(--blue); }
+
+  /* ---------- chunks ---------- */
+  .chunks-section { margin-top: 42px; }
+  .sig-strip { display: flex; flex-wrap: wrap; gap: 5px; margin: 16px 0 18px; }
+  .sig-byte {
+    font-family: var(--mono); font-size: 12.5px; min-width: 34px; text-align: center;
+    padding: 5px 4px; border-radius: 8px; background: #121722; border: 1px solid var(--line); color: #cdd7e6;
+  }
+  .sig-byte.sig { background: #16302b; border-color: #2c5a4e; color: #8fe0c8; }
+  .sig-byte.len { background: #2a2416; border-color: #574a26; color: var(--amber); }
+  .sig-byte.type { background: #1c2740; border-color: #33507e; color: var(--blue); }
+  .chunk-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table.chunk-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; min-width: 720px; }
+  .chunk-table th, .chunk-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .chunk-table th { background: #121722; color: var(--muted); font-weight: 600; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .chunk-table tr:last-child td { border-bottom: none; }
+  .chunk-table td.file { color: #fff; font-weight: 700; white-space: nowrap; }
+  .chunk-table .chains { color: #b9c5d6; line-height: 1.9; }
+  .chunk-table .chains .ck { display: inline-block; margin: 1px 3px 1px 0; padding: 0 7px; border-radius: 6px; background: #10151e; border: 1px solid var(--line); }
+  .chunk-table .chains .ck.plte { color: var(--blue); border-color: #2f5170; }
+  .chunk-table .chains .ck.trns { color: var(--accent); border-color: #2c5a4e; }
+  .chunk-table .chains .ck.idat { color: var(--amber); border-color: #574a26; }
+
+  footer { margin-top: 46px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; font-family: var(--mono); line-height: 1.9; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <p class="kicker">Backdrop Strip Lab · PNG 三压法 · 4 × 3</p>
+    <h1>台上同时看见：<span class="n146">146</span> 字节原色条 与 <span class="n111">111</span> 字节四色条</h1>
+    <p class="lede">
+      十二个像素从左到右、从上到下排满 4 乘 3 的背景条。不限色数压成 146 字节，十二色一格不少；
+      收成四色压成 111 字节后，第 1、3、8、9、11 格归入 <code>27,81,74,240</code>，第 2、4、7、10 格归入
+      <code>193,58,58,255</code>，第 5、6 格归入 <code>35,65,20,64</code>，第 12 格 <code>250,245,230,255</code> 原样留下。
+      四色条里原来全空的第 5 格，<strong>停在 <code>35,65,20,64</code>，不回到 <code>0,0,0,0</code></strong>。
+    </p>
+    <ul class="head-chips">
+      <li>网格 <b>4 列 × 3 行 = 12 格</b></li>
+      <li>原色条 <b>146 B</b> · 色型 3 · 位深 4 · PLTE 36 B</li>
+      <li>四色条 <b>111 B</b> · 色型 3 · 位深 2 · PLTE 12 B</li>
+      <li>原样压 <b>119 B</b> · 色型 6 · 位深 8 · 无调色板</li>
+    </ul>
+  </header>
+
+  <main>
+    <!-- ===================== 舞台：两条主条同台 ===================== -->
+    <section class="stage-grid" aria-label="146 字节原色条与 111 字节四色条同台展示">
+
+      <article class="strip-card" id="card-original" data-strip-card="original" data-bytes="146">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="tag tag-a" aria-hidden="true">A</span>
+            <h2>原色条<span class="sub">不限色数 · 十二色全部保留 · 解回与原图无一格不同</span></h2>
+          </div>
+          <span class="byte-badge">146<small>BYTES</small></span>
+        </div>
+        <div class="card-meta" id="meta-original"></div>
+
+        <div class="strip-frame checker">
+          <img class="strip-img" id="img-original"
+               src="assets/strip-original-146.png" width="4" height="3"
+               alt="146 字节的 4 乘 3 原色背景条 PNG，色型 3、位深 4，调色板保留全部十二个颜色">
+          <span class="frame-note">真实 PNG 文件 · 4×3 最近邻放大 · 棋盘格衬出透明度</span>
+        </div>
+
+        <ol class="cell-grid" id="cells-original" aria-label="原色条十二格 RGBA 数值"></ol>
+        <p class="verify-line" id="verify-original" role="status">正在用页面内 UPNG 解码真实 PNG 校验…</p>
+      </article>
+
+      <article class="strip-card strip-card--four" id="card-four" data-strip-card="four" data-bytes="111">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="tag tag-b" aria-hidden="true">B</span>
+            <h2>四色条<span class="sub">收成四色 · 位深 2 的槽正好四个 · 第 5 格停在半透明橄榄色</span></h2>
+          </div>
+          <span class="byte-badge">111<small>BYTES</small></span>
+        </div>
+        <div class="card-meta" id="meta-four"></div>
+
+        <div class="strip-frame checker">
+          <img class="strip-img" id="img-four"
+               src="assets/strip-four-color-111.png" width="4" height="3"
+               alt="111 字节的 4 乘 3 四色背景条 PNG，色型 3、位深 2；第 5 格为 35,65,20,64 的半透明暗橄榄色">
+          <span class="frame-note">真实 PNG 文件 · 第 5 格 α=64 · 不是全空 0,0,0,0</span>
+        </div>
+
+        <ol class="cell-grid" id="cells-four" aria-label="四色条十二格 RGBA 数值"></ol>
+
+        <ul class="mapping" aria-label="四色分组对照">
+          <li><span class="dot" style="background:rgb(27,81,74)"></span><span><b>5 格</b> <span class="groups">#1 #3 #8 #9 #11</span> → <code>27,81,74,240</code></span></li>
+          <li><span class="dot" style="background:rgb(193,58,58)"></span><span><b>4 格</b> <span class="groups">#2 #4 #7 #10</span> → <code>193,58,58,255</code></span></li>
+          <li><span class="dot" style="background:rgba(35,65,20,.25)"></span><span><b>2 格</b> <span class="groups">#5 #6</span> → <code>35,65,20,64</code></span></li>
+          <li><span class="dot" style="background:rgb(250,245,230)"></span><span><b>1 格</b> <span class="groups">#12</span> → <code>250,245,230,255</code> 未动</span></li>
+        </ul>
+
+        <div class="settle-banner" id="settle-banner" data-state="settled" data-cell-index="4" data-rgba="35,65,20,64">
+          <span class="pin" aria-hidden="true">●</span>
+          <p><strong>第 5 格停在 <code>35,65,20,64</code>。</strong>原来的 <code>0,0,0,0</code>（全空）与第 6 格的 <code>70,130,40,128</code> 都落到这同一个四色；
+          红绿蓝为 35、65、20，透明度为 64。这一格保持四色态，<strong>不回到 <code>0,0,0,0</code></strong>。</p>
+        </div>
+
+        <div class="alpha-proof" id="alpha-proof" aria-label="第 5 格在不同底色上的 alpha=64 合成预览"></div>
+
+        <p class="verify-line" id="verify-four" role="status">正在用页面内 UPNG 解码真实 PNG 校验…</p>
+      </article>
+    </section>
+
+    <!-- ===================== 第三压法与字节账 ===================== -->
+    <section class="comparison" aria-label="119 字节 RGBA 原样压对照">
+      <h2 class="section-title">第三种压法：按 RGBA 原样压<span class="muted">119 字节 · 色型 6 · 位深 8 · 没有调色板 · 解回无一格不同</span></h2>
+      <div class="comparison-grid">
+        <article class="strip-card strip-card--raw">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="tag tag-a" aria-hidden="true" style="background:#2a2416;border-color:#574a26;color:var(--amber)">C</span>
+              <h2>原样 RGBA 条<span class="sub">每格 4 字节直压，无量化、无调色板</span></h2>
+            </div>
+            <span class="byte-badge" style="border-color:#574a26;color:var(--amber)">119<small>BYTES</small></span>
+          </div>
+          <div class="card-meta" id="meta-raw"></div>
+          <div class="strip-frame checker">
+            <img class="strip-img" id="img-raw"
+                 src="assets/strip-raw-rgba-119.png" width="4" height="3"
+                 alt="119 字节的 RGBA 原样压缩背景条 PNG，色型 6、位深 8，无调色板，与原图逐格一致">
+            <span class="frame-note">真实 PNG 文件 · 与原图十二格完全一致</span>
+          </div>
+          <ol class="cell-grid cell-grid--compact" id="cells-raw" aria-label="原样 RGBA 条十二格数值"></ol>
+          <p class="verify-line" id="verify-raw" role="status">正在用页面内 UPNG 解码真实 PNG 校验…</p>
+        </article>
+
+        <div class="numbers-panel">
+          <h3>字节账（同一十二格条出发）</h3>
+          <div id="size-bars"></div>
+          <ul class="arith">
+            <li>146 − 111 = <b class="d35">35</b>：四色调色板只有 12 字节，正好装四个红绿蓝；不限色数的调色板 36 字节装十二个。位深 2 的槽正好四个，位深 4 能放下的槽比十二个多。</li>
+            <li>119 − 111 = <b class="d8">8</b>：原样压的 119 字节比四色条多 8 字节。</li>
+            <li>146 − 119 = <b class="d27">27</b>：不限色数的索引条比 RGBA 原样压多 27 字节。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 公共文件头与块结构 ===================== -->
+    <section class="chunks-section" aria-label="PNG 文件头与块结构对照">
+      <h2 class="section-title">三个文件的开头十六字节完全相同</h2>
+      <div class="sig-strip" id="sig-strip"></div>
+      <div class="chunk-table-wrap">
+        <table class="chunk-table" id="chunk-table">
+          <thead>
+            <tr><th>文件</th><th>长度</th><th>IHDR</th><th>块序列（块:数据字节数）</th></tr>
+          </thead>
+          <tbody id="chunk-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>backdrop-strip-lab · 舞台页 index.html · 素材由 <code>node scripts/build-strip.js</code> 用仓库自带的 UPNG.js 重新生成（确定性输出）。</div>
+    <div>校验：<code>npm test</code>（test/roundtrip.test.js 与 test/strip-artifacts.test.js 会逐字节核对 146 / 111 / 119 与十二格像素，含第 5 格 <code>35,65,20,64</code>）。本页不包含任何会把四色第 5 格重置为 0,0,0,0 的操作。</div>
+  </footer>
+</div>
+
+<script src="UPNG.js"></script>
+<script src="assets/strip-data.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>

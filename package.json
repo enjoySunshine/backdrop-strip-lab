@@ -17,6 +17,7 @@
     "pako": "1.0.11"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build": "node scripts/build-strip.js"
   }
 }

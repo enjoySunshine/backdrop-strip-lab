@@ -1,0 +1,81 @@
+{
+  "name": "backdrop-strip-lab",
+  "generatedAt": "2026-12-03T04:20:21.559Z",
+  "dimensions": {
+    "width": 4,
+    "height": 3
+  },
+  "signatureDecimal": [
+    137,
+    80,
+    78,
+    71,
+    13,
+    10,
+    26,
+    10
+  ],
+  "ihdrPrefixDecimal": [
+    0,
+    0,
+    0,
+    13,
+    73,
+    72,
+    68,
+    82
+  ],
+  "arithmetic": {
+    "originalMinusFour": 35,
+    "rawMinusFour": 8,
+    "originalMinusRaw": 27
+  },
+  "settledCell": {
+    "index": 4,
+    "number": 5,
+    "rgba": [
+      35,
+      65,
+      20,
+      64
+    ],
+    "neverRevertTo": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "strips": {
+    "original": {
+      "file": "assets/strip-original-146.png",
+      "bytes": 146,
+      "colorType": 3,
+      "bitDepth": 4,
+      "plteBytes": 36,
+      "trnsBytes": 12,
+      "sha256": "2ace8fbcf4f93c47547465849dd7d3cb06a5f8fc1be4ed5c9ccc6c9925d91202",
+      "encodeCall": "UPNG.encode([rgba], 4, 3, 0)"
+    },
+    "four": {
+      "file": "assets/strip-four-color-111.png",
+      "bytes": 111,
+      "colorType": 3,
+      "bitDepth": 2,
+      "plteBytes": 12,
+      "trnsBytes": 4,
+      "sha256": "50442081f440f33f604cd4593aed567c4f04ef11b57076228a4598a8d617504a",
+      "encodeCall": "UPNG.encode([rgba], 4, 3, 4)"
+    },
+    "raw": {
+      "file": "assets/strip-raw-rgba-119.png",
+      "bytes": 119,
+      "colorType": 6,
+      "bitDepth": 8,
+      "plteBytes": 0,
+      "trnsBytes": 0,
+      "sha256": "fe102ba7d5ce70a35fa3fff22544b650170a9d57bac2377dcdd6c3bd633f3593",
+      "encodeCall": "UPNG.encodeLL([rgba], 4, 3, 3, 1, 8)"
+    }
+  }
+}
